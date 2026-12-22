@@ -1,0 +1,120 @@
+#+STARTUP: content
+* task spooler
+** task-spooler cli
+
+[[https://github.com/justanhduc/task-spooler]]
+
+GPU Task Spooler, or ts for short, is a spooling system that helps manage CPU/GPU tasks easily.  
+You can think of SLURM but for small individual servers rather than high-performance clusters.
+
+ts can offer you the following features
+
++ Queue and execute jobs, be it on CPUs or GPUs.
++ Automatically allocate free GPUs for your jobs: just forget CUDA_VISIBLE_DEVICES.
++ Control number of jobs running in parallel.
++ View your job outputs in terminal and/or txt.
++ Very minimalistic: easy setup and almost no configuration.
++ Terminal agnostic: queue in one terminal and view in another.
++ Jobs can be set to run in foreground or background.
+
+Note: The task spooler binary may be called ts or tsp depending on your Linux distro
+
+Freebsd task spooler install
+
+#+begin_src sh
+doas pkg install ts
+#+end_src
+
+Debian task spooler install
+
+#+begin_src sh
+sudo apt install task-spooler
+#+end_src
+
+If you are using another Linux distro the package may have a different name
+
+Mac task spooler install with homebrew
+
+Install homebrew
+
+#+begin_src sh
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+#+end_src
+
+task-spooler install
+
+#+begin_src sh
+brew install task-spooler
+#+end_src
+
+** task-spooler emacs
+*** about
+
+~task-spooler~ is an Emacs front end for managing a Task Spooler (~tsp~ or ~ts~) job queue in a tabulated buffer (~*task-spooler*~), with automatic queue/socket polling, job control commands, async output streaming, and ~evil-mode~ keybindings.
+
+Note: Gemini was used to help create some of the code.
+
+But dont let that put you off, it does work
+
+*** features
+
++ Tabulated queue buffer (~M-x task-spooler~) showing job ID, state, exit level, timing, output path, and command, along with `[run=X/Y]` status in the mode line.
++ Automatic ~ts~ / ~tsp~ binary detection (verifying `-V` output so `moreutils` `ts` is not mistaken for Task Spooler) and socket path resolution.
++ Background polling while ~*task-spooler*~ is visible in a window (configurable via ~task-spooler-auto-refresh~ and ~task-spooler-poll-interval~).
++ Interactive commands to enqueue jobs (with optional label and slot count via prefix argument), remove jobs, send ~SIGTERM~, move jobs to the front of the queue, clear finished jobs, and change max simultaneous slots.
++ Async output streaming for full output (~-c~) and tail output (~-t~) using `make-process`, plus job metadata inspection (~-i~).
++ Customization support for `TS_*` and `TMPDIR` environment variables under the `task-spooler-environment` group.
++ Built-in ~evil-mode~ state and key setup for `task-spooler-list-mode`.
+
+*** use package install
+
+#+begin_src sh
+(use-package task-spooler
+  :vc "https://github.com/NapoleonWils0n/task-spooler.git"))
+#+end_src
+
+*** keyboard shortcuts
+
+Global binding:
+
+| Key | Command | Description |
+|-----+---------+-------------|
+| ~C-c t~ | ~task-spooler~ | Open the Task Spooler queue buffer |
+
+In ~task-spooler-list-mode~ (also bound in ~normal~, ~motion~, and ~visual~ states when ~evil~ is loaded):
+
+| Key | Command | Description |
+|-----+---------+-------------|
+| ~g~ | ~task-spooler-refresh~ | Refresh the queue buffer |
+| ~a~ | ~task-spooler-add~ | Enqueue a shell command (prefix arg prompts for label and slots) |
+| ~r~ | ~task-spooler-remove~ | Remove job at point (or last added job) |
+| ~k~ | ~task-spooler-kill~ | Send ~SIGTERM~ to job at point (or last running job) |
+| ~u~ | ~task-spooler-move-first~ | Move job at point (or last added job) to front of queue |
+| ~C~ | ~task-spooler-clear-finished~ | Clear finished jobs from the queue |
+| ~S~ | ~task-spooler-set-slots~ | Set maximum simultaneous job slots |
+| ~c~ | ~task-spooler-view-output~ | Stream/view full output (~-c~) for job at point |
+| ~t~ | ~task-spooler-tail-output~ | Stream/view tail output (~-t~) for job at point |
+| ~i~ | ~task-spooler-job-info~ | View job info (~-i~) for job at point |
+
+*** configuration options
+
+General options (~task-spooler~ group):
+
++ ~task-spooler-full-frame~ (default: ~nil~) — Close other windows in the frame when opening the queue buffer.
++ ~task-spooler-auto-refresh~ (default: ~t~) — Automatically poll Task Spooler while the queue buffer is visible.
++ ~task-spooler-poll-interval~ (default: ~0.75~) — Polling interval in seconds for checking queue or socket changes.
++ ~task-spooler-executable~ (default: auto-detected ~tsp~ or ~ts~) — Name or path to the Task Spooler executable.
++ ~task-spooler-evil-initial-state~ (default: ~'motion~) — Initial Evil state (~'motion~, ~'emacs~, ~'normal~, or ~nil~) for ~task-spooler-list-mode~.
++ ~task-spooler-define-global-key-binding~ (default: ~t~) — Bind ~C-c t~ globally to ~task-spooler~ after init when non-nil.
+
+Environment options (~task-spooler-environment~ group):
+
++ ~task-spooler-socket~ (default: ~nil~) — Path override for ~TS_SOCKET~.
++ ~task-spooler-mailto~ (default: ~nil~) — Recipient override for ~TS_MAILTO~ (used with ~-m~).
++ ~task-spooler-maxfinished~ (default: ~nil~) — Maximum finished jobs kept in the queue (~TS_MAXFINISHED~).
++ ~task-spooler-maxconn~ (default: ~nil~) — Maximum simultaneous client connections (~TS_MAXCONN~).
++ ~task-spooler-onfinish~ (default: ~nil~) — Hook executable run when a job finishes (~TS_ONFINISH~).
++ ~task-spooler-env~ (default: ~nil~) — Command run at enqueue time for extra job info (~TS_ENV~).
++ ~task-spooler-savelist~ (default: ~nil~) — File used to save the queue if the server dies (~TS_SAVELIST~).
++ ~task-spooler-slots~ (default: ~nil~) — Initial maximum simultaneous jobs when starting the server (~TS_SLOTS~).
++ ~task-spooler-tmpdir~ (default: ~nil~) — Directory override for output files and default socket (~TMPDIR~).
