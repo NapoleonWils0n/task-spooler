@@ -74,6 +74,12 @@ But dont let that put you off, it does work
        :rev :master))
 #+end_src
 
+To update the package run
+
+#+begin_example
+M-x package-vc-upgrade
+#+end_example
+
 *** keyboard shortcuts
 
 Global binding:
