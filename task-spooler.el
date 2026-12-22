@@ -36,6 +36,8 @@
 (require 'cl-lib)
 (require 'subr-x)
 (require 'tabulated-list)
+(declare-function evil-set-initial-state "evil-core" (mode state))
+(declare-function evil-local-set-key "evil-core" (state key def))
 
 ;; Top-level customization group for the package.
 (defgroup task-spooler nil
@@ -246,9 +248,9 @@ Signals an error on non-zero exit status."
   (setq task-spooler--output-process nil))
 
 ;; Process filter that inserts output asynchronously at the end of the buffer,
-;; normalizes `\r' to `\n', and preserves point/window scroll cleanly.
+;; normalizes and preserves point/window scroll cleanly.
 (defun task-spooler--output-filter (proc chunk)
-  "Insert CHUNK from PROC into its buffer, turning `\r' into `\n'."
+  "Insert CHUNK from PROC into its buffer."
   (let ((buf (process-buffer proc)))
     (when (buffer-live-p buf)
       (with-current-buffer buf
@@ -410,7 +412,7 @@ When RAW is provided, use it instead of calling `-l' again."
 
 ;; Initialize baseline socket state and start repeating polling for the buffer.
 (defun task-spooler--start-socket-watch ()
-  "Start polling for Task Spooler queue and socket changes in the current buffer."
+  "Start polling for queue and socket changes in the current buffer."
   (task-spooler--stop-socket-watch)
   (when task-spooler-auto-refresh
     (let ((buf (current-buffer)))
@@ -654,8 +656,9 @@ bound to another key."
 ;;;###autoload
 (progn
   (defun task-spooler-maybe-define-global-key-binding (&optional force)
-    "Bind `C-c t' to `task-spooler' if `task-spooler-define-global-key-binding' is non-nil.
-With prefix argument FORCE, bind it even if the key or command is already bound."
+    "Bind `C-c t' to `task-spooler' when enabled.
+With prefix argument FORCE, bind it even if the key or command is
+already bound."
     (interactive "P")
     (when task-spooler-define-global-key-binding
       (let ((map (current-global-map))
@@ -668,7 +671,6 @@ With prefix argument FORCE, bind it even if the key or command is already bound.
   (if after-init-time
       (task-spooler-maybe-define-global-key-binding)
     (add-hook 'after-init-hook #'task-spooler-maybe-define-global-key-binding t)))
-
 
 (provide 'task-spooler)
 ;;; task-spooler.el ends here
