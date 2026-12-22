@@ -70,7 +70,8 @@ But dont let that put you off, it does work
 
 #+begin_src sh
 (use-package task-spooler
-  :vc "https://github.com/NapoleonWils0n/task-spooler.git"))
+  :vc (:url "https://github.com/NapoleonWils0n/task-spooler.git"
+       :rev :master))
 #+end_src
 
 *** keyboard shortcuts
