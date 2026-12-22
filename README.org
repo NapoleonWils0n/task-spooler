@@ -77,7 +77,7 @@ But dont let that put you off, it does work
 To update the package run
 
 #+begin_example
-M-x package-vc-upgrade
+M-x package-vc-upgrade-all
 #+end_example
 
 *** keyboard shortcuts
