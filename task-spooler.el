@@ -82,6 +82,7 @@
   (let* ((candidates
           (pcase system-type
             ('berkeley-unix '("ts" "tsp"))
+            ('darwin '("ts" "tsp"))
             ('gnu/linux '("tsp" "ts"))
             (_ '("tsp" "ts"))))
          (found
